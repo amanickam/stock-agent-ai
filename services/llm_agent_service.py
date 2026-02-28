@@ -18,16 +18,19 @@ def extract_company_info(company_name: str) -> dict:
         }
     """
     try:
-        # Initialize Anthropic client with Uber's internal API
+        # Initialize Anthropic client - works in both corporate and personal environments
+        # Corporate env: uses ANTHROPIC_AUTH_TOKEN + ANTHROPIC_BASE_URL
+        # Personal env: uses ANTHROPIC_API_KEY with default endpoint
         api_key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
         base_url = os.environ.get("ANTHROPIC_BASE_URL")
 
         if not api_key:
             return {
-                "error": "ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN not set in environment variables"
+                "error": "API key not found. Set ANTHROPIC_API_KEY (personal) or ANTHROPIC_AUTH_TOKEN (corporate) environment variable."
             }
 
-        # Create client with custom base URL if provided
+        # Create client with custom base URL if provided (corporate env)
+        # Otherwise uses default Anthropic endpoint (personal env)
         if base_url:
             client = Anthropic(api_key=api_key, base_url=base_url)
         else:

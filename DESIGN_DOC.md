@@ -31,7 +31,7 @@ A web application that allows users to check real-time stock prices by entering 
 ### Non-Functional Requirements
 - **Performance**: Response time < 3 seconds for stock price lookup
 - **Availability**: Run as containerized application for easy deployment
-- **Scalability**: Designed to work behind reverse proxies (e.g., DevPod)
+- **Scalability**: Designed to work behind reverse proxies and in various environments
 - **User Experience**: Responsive design for desktop and mobile devices
 
 ---
@@ -42,8 +42,8 @@ A web application that allows users to check real-time stock prices by entering 
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    DevPod Proxy Layer                        │
-│   https://devpod-virginia.uberinternal.com/proxy/...        │
+│              Reverse Proxy / Load Balancer                  │
+│                  (Optional - nginx, etc.)                    │
 └─────────────────┬───────────────────────────────────────────┘
                   │
                   ▼
@@ -103,7 +103,7 @@ A web application that allows users to check real-time stock prices by entering 
 
 **API Integration**:
 ```javascript
-// Relative path to work with DevPod proxy
+// Relative path to work with reverse proxies
 const res = await fetch(`api/price/${ticker}`);
 ```
 
@@ -118,7 +118,7 @@ const res = await fetch(`api/price/${ticker}`);
 
 **Key Configuration**:
 ```python
-# ProxyFix for DevPod proxy support
+# ProxyFix for reverse proxy support
 app.wsgi_app = ProxyFix(
     app.wsgi_app,
     x_for=1,      # Trust X-Forwarded-For
@@ -212,42 +212,39 @@ curl http://localhost:5000/api/price/AAPL
 **Port Exposure**: 5000
 
 **Dependencies** (requirements.txt):
-- `flask` - Web framework
-- `flask-cors` - CORS support for DevPod proxy
+- `fastapi` - Web framework
+- `uvicorn[standard]` - ASGI server
 - `yfinance` - Stock price data API
-- `anthropic` - AI integration (optional)
+- `anthropic` - AI integration for agentic workflow
 
 **Build Process**:
 ```bash
 docker build -t stock-app .
-docker run -d -p 5000:5000 --name stock-app-new stock-app
+docker run -d -p 8000:8000 \
+  -e ANTHROPIC_API_KEY=your_key_here \
+  --name stock-app stock-app
 ```
 
-### DevPod Proxy Configuration
+### Environment Configuration
 
-**Proxy Command**:
+**API Key Setup**:
 ```bash
-devpod serve :5000
-```
+# For personal use
+export ANTHROPIC_API_KEY=your_api_key_here
 
-**Access URL**:
+# For corporate environments (optional)
+export ANTHROPIC_AUTH_TOKEN=your_token_here
+export ANTHROPIC_BASE_URL=https://your-endpoint.com
 ```
-https://devpod-virginia.uberinternal.com/proxy/arivu-claudecode/11001/
-```
-
-**Key Configurations for Proxy Support**:
-1. **Relative API paths**: Use `api/price/` instead of `/api/price/`
-2. **ProxyFix middleware**: Handles X-Forwarded-* headers
-3. **CORS enabled**: Allows cross-origin requests from proxy domain
 
 ---
 
 ## Technologies Used
 
 ### Backend
-- **Flask 3.1.3** - Python web framework
+- **FastAPI** - Modern Python web framework
 - **yfinance** - Yahoo Finance API wrapper
-- **Werkzeug** - WSGI utilities (includes ProxyFix)
+- **Anthropic Claude** - AI agent for intelligent ticker extraction
 
 ### Frontend
 - **HTML5** - Markup
@@ -256,7 +253,7 @@ https://devpod-virginia.uberinternal.com/proxy/arivu-claudecode/11001/
 
 ### Infrastructure
 - **Docker** - Containerization
-- **DevPod** - Development environment and proxy
+- **Uvicorn** - ASGI server
 
 ---
 
@@ -353,33 +350,38 @@ curl http://localhost:5000/api/price/AAPL
 ```
 
 **Browser Testing**:
-1. Open https://devpod-virginia.uberinternal.com/proxy/arivu-claudecode/11001/
-2. Enter ticker symbol (e.g., AAPL)
+1. Open http://localhost:8000
+2. Enter company name (e.g., Apple, Tesla)
 3. Click "Check Price" or press Enter
-4. Verify price displays or error message shows appropriately
+4. Verify price and company info display correctly
 
 ### Key Configuration Files
 
 **requirements.txt**:
 ```
-flask
-flask-cors
+fastapi
+uvicorn[standard]
 yfinance
 anthropic
 ```
 
+**.env.example**:
+```
+ANTHROPIC_API_KEY=your_api_key_here
+```
+
 **app.py** (key sections):
 ```python
-from flask_cors import CORS
-from werkzeug.middleware.proxy_fix import ProxyFix
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
-CORS(app)
+app = FastAPI(title="Stock Price Checker API")
+app.add_middleware(CORSMiddleware, allow_origins=["*"])
 ```
 
 **index.html** (API call):
 ```javascript
-const res = await fetch(`api/price/${encodeURIComponent(ticker)}`);
+const res = await fetch(`api/company/${encodeURIComponent(companyName)}`);
 ```
 
 ---
