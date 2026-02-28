@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Price Checker - API Documentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-4xl font-bold mb-2">Stock Price Checker API</h1>
+        <p class="text-gray-400 mb-8">Agentic AI-powered stock information service</p>
+
+        <!-- Endpoint 1 -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-6">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-green-600 text-white px-3 py-1 rounded font-mono text-sm">GET</span>
+                <code class="text-blue-400 text-lg">/api/company/{company_name}</code>
+            </div>
+            <p class="text-gray-300 mb-4">Get stock information by company name using AI agent</p>
+
+            <div class="mb-4">
+                <h3 class="text-sm font-semibold text-gray-400 mb-2">Parameters</h3>
+                <div class="bg-gray-900 rounded p-3">
+                    <code class="text-yellow-400">company_name</code>
+                    <span class="text-gray-500">(path)</span> - Company name (e.g., "Apple", "Tesla")
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="text-sm font-semibold text-gray-400 mb-2">Response Example</h3>
+                <pre class="bg-gray-900 rounded p-4 overflow-x-auto"><code class="text-green-400">{
+  "ticker": "AAPL",
+  "company_info": "Founded in 1976, current valuation: $3.4 trillion",
+  "price": 264.18
+}</code></pre>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-semibold text-gray-400 mb-2">Try it out</h3>
+                <div class="flex gap-2">
+                    <input
+                        id="company-input"
+                        type="text"
+                        placeholder="Enter company name"
+                        class="flex-1 bg-gray-700 border border-gray-600 rounded px-3 py-2"
+                    />
+                    <button
+                        onclick="testCompanyAPI()"
+                        class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded font-semibold"
+                    >
+                        Test
+                    </button>
+                </div>
+                <pre id="company-result" class="bg-gray-900 rounded p-4 mt-3 hidden"><code id="company-output"></code></pre>
+            </div>
+        </div>
+
+        <!-- Endpoint 2 -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-6">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-green-600 text-white px-3 py-1 rounded font-mono text-sm">GET</span>
+                <code class="text-blue-400 text-lg">/api/price/{ticker}</code>
+            </div>
+            <p class="text-gray-300 mb-4">Get stock price by ticker symbol</p>
+
+            <div class="mb-4">
+                <h3 class="text-sm font-semibold text-gray-400 mb-2">Parameters</h3>
+                <div class="bg-gray-900 rounded p-3">
+                    <code class="text-yellow-400">ticker</code>
+                    <span class="text-gray-500">(path)</span> - Stock ticker symbol (e.g., "AAPL", "TSLA")
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="text-sm font-semibold text-gray-400 mb-2">Response Example</h3>
+                <pre class="bg-gray-900 rounded p-4 overflow-x-auto"><code class="text-green-400">{
+  "ticker": "AAPL",
+  "price": 264.18
+}</code></pre>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-semibold text-gray-400 mb-2">Try it out</h3>
+                <div class="flex gap-2">
+                    <input
+                        id="ticker-input"
+                        type="text"
+                        placeholder="Enter ticker symbol"
+                        class="flex-1 bg-gray-700 border border-gray-600 rounded px-3 py-2"
+                    />
+                    <button
+                        onclick="testTickerAPI()"
+                        class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded font-semibold"
+                    >
+                        Test
+                    </button>
+                </div>
+                <pre id="ticker-result" class="bg-gray-900 rounded p-4 mt-3 hidden"><code id="ticker-output"></code></pre>
+            </div>
+        </div>
+
+        <!-- Back to home -->
+        <div class="text-center">
+            <a href="/" class="text-blue-400 hover:text-blue-300">← Back to Stock Checker</a>
+        </div>
+    </div>
+
+    <script>
+        async function testCompanyAPI() {
+            const company = document.getElementById('company-input').value.trim();
+            const resultDiv = document.getElementById('company-result');
+            const outputDiv = document.getElementById('company-output');
+
+            if (!company) {
+                alert('Please enter a company name');
+                return;
+            }
+
+            resultDiv.classList.remove('hidden');
+            outputDiv.textContent = 'Loading...';
+
+            try {
+                const res = await fetch(`api/company/${encodeURIComponent(company)}`);
+                const data = await res.json();
+                outputDiv.textContent = JSON.stringify(data, null, 2);
+                outputDiv.className = res.ok ? 'text-green-400' : 'text-red-400';
+            } catch (error) {
+                outputDiv.textContent = `Error: ${error.message}`;
+                outputDiv.className = 'text-red-400';
+            }
+        }
+
+        async function testTickerAPI() {
+            const ticker = document.getElementById('ticker-input').value.trim();
+            const resultDiv = document.getElementById('ticker-result');
+            const outputDiv = document.getElementById('ticker-output');
+
+            if (!ticker) {
+                alert('Please enter a ticker symbol');
+                return;
+            }
+
+            resultDiv.classList.remove('hidden');
+            outputDiv.textContent = 'Loading...';
+
+            try {
+                const res = await fetch(`api/price/${encodeURIComponent(ticker)}`);
+                const data = await res.json();
+                outputDiv.textContent = JSON.stringify(data, null, 2);
+                outputDiv.className = res.ok ? 'text-green-400' : 'text-red-400';
+            } catch (error) {
+                outputDiv.textContent = `Error: ${error.message}`;
+                outputDiv.className = 'text-red-400';
+            }
+        }
+
+        // Allow Enter key
+        document.getElementById('company-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') testCompanyAPI();
+        });
+        document.getElementById('ticker-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') testTickerAPI();
+        });
+    </script>
+</body>
+</html>
