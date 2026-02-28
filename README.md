@@ -126,7 +126,7 @@ Response:
 ## Project Structure
 
 ```
-stock_price_checker_app_v1/
+stock-agent-ai/
 ├── app.py                      # FastAPI application
 ├── Dockerfile                  # Docker configuration
 ├── requirements.txt            # Python dependencies

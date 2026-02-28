@@ -260,20 +260,23 @@ export ANTHROPIC_BASE_URL=https://your-endpoint.com
 ## Project Structure
 
 ```
-stock_price_checker_app_v1/
-├── app.py                      # Flask app initialization
+stock-agent-ai/
+├── app.py                      # FastAPI application
 ├── Dockerfile                  # Docker build configuration
 ├── requirements.txt            # Python dependencies
+├── .env.example               # Environment variables template
 ├── routes/
 │   ├── __init__.py
 │   └── stock_routes.py        # API route definitions
 ├── services/
 │   ├── __init__.py
+│   ├── llm_agent_service.py   # AI agent for ticker extraction
 │   └── stock_service.py       # Stock price fetching logic
 ├── templates/
-│   └── index.html             # Frontend UI
+│   ├── index.html             # Frontend UI
+│   └── api_docs.html          # API documentation page
 └── tests/
-    └── (test files)
+    └── test_llm_connectivity.py
 ```
 
 ---
