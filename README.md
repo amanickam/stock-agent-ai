@@ -16,6 +16,20 @@ An AI-powered stock price checker that uses Claude to extract stock information 
 ### Prerequisites
 Get your Anthropic API key from [https://console.anthropic.com/](https://console.anthropic.com/)
 
+### One-Command Initialization (Fastest)
+```bash
+# Complete setup: cleanup, build, run, and devpod serve - all in one command!
+./app_init.sh
+```
+
+This automated script will:
+- Stop and remove any existing containers
+- Kill processes on conflicting ports
+- Build the Docker image
+- Run the container with environment credentials
+- Start devpod serve for public URL sharing
+- Display all access URLs and helpful commands
+
 ### Using Docker (Recommended)
 ```bash
 # Build the image
@@ -181,4 +195,37 @@ This project demonstrates how to build an agentic AI system using Claude. The AI
 - Provides intelligent responses to users
 
 Perfect for learning about AI agents, FastAPI, and building intelligent applications!
+
+## Automated Deployment Script
+
+The `app_init.sh` script provides one-command deployment with the following features:
+
+### What it does:
+1. **Cleanup** - Stops and removes existing containers
+2. **Port Management** - Kills processes using conflicting ports (8000, 11001-11005)
+3. **Build** - Creates fresh Docker image
+4. **Deploy** - Runs container with auto-detected credentials (corporate or personal)
+5. **Share** - Starts devpod serve for public URL access
+6. **Summary** - Displays all URLs and useful commands
+
+### Usage:
+```bash
+# Make it executable (first time only)
+chmod +x app_init.sh
+
+# Run it
+./app_init.sh
+```
+
+### Output includes:
+- Local URL: `http://localhost:8000`
+- Public devpod URL: `https://devpod-virginia.uberinternal.com/proxy/.../`
+- Container status and logs location
+- Helpful commands for managing the app
+
+### Environment Detection:
+The script automatically detects your environment:
+- **Corporate**: Uses `ANTHROPIC_AUTH_TOKEN` + `ANTHROPIC_BASE_URL`
+- **Personal**: Uses `ANTHROPIC_API_KEY`
+
 
